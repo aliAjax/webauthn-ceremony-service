@@ -50,9 +50,11 @@ func (s *TrustStore) Put(v TrustAnchor, now time.Time) error {
 	} else {
 		v.Version = 1
 		v.CreatedAt = now
+		if !v.Enabled {
+			v.Enabled = true
+		}
 	}
 	v.UpdatedAt = now
-	v.Enabled = false
 	s.anchors[v.ID] = v
 	return nil
 }
@@ -85,7 +87,7 @@ func (s *TrustStore) Disable(id string, version int64, now time.Time) error {
 func (s *TrustStore) RevokeFingerprint(fp string, at time.Time) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.revoked[fp] = at
+	s.revoked[strings.ToLower(fp)] = at
 }
 func (s *TrustStore) IsTrusted(tenant, aaguid, fp string, now time.Time) bool {
 	s.mu.RLock()
@@ -93,8 +95,9 @@ func (s *TrustStore) IsTrusted(tenant, aaguid, fp string, now time.Time) bool {
 	if _, ok := s.revoked[strings.ToLower(fp)]; ok {
 		return false
 	}
+	normAAGUID := strings.ToLower(strings.ReplaceAll(aaguid, "-", ""))
 	for _, v := range s.anchors {
-		if v.TenantID == tenant && v.Enabled && v.AAGUID == aaguid && v.Fingerprint == strings.ToLower(fp) && !now.Before(v.NotBefore) && !now.After(v.NotAfter) {
+		if v.TenantID == tenant && v.Enabled && v.AAGUID == normAAGUID && v.Fingerprint == strings.ToLower(fp) && !now.Before(v.NotBefore) && !now.After(v.NotAfter) {
 			return true
 		}
 	}

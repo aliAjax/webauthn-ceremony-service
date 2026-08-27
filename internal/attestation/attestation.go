@@ -100,7 +100,7 @@ func (Packed) Verify(in Input) (Result, error) {
 	return Result{Format: "packed", Type: "self", Trusted: false}, nil
 }
 func verifyX5C(alg int, sig, data []byte, x5c cbor_codec.Value, now time.Time) (Result, error) {
-	if x5c.Kind != 4 || len(x5c.Array) > 8 {
+	if x5c.Kind != 4 || len(x5c.Array) == 0 || len(x5c.Array) > 8 {
 		return Result{}, errors.New("invalid_x5c_chain")
 	}
 	certs := make([]*x509.Certificate, 0, len(x5c.Array))
