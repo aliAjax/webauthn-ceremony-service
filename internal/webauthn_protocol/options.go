@@ -52,14 +52,14 @@ func BuildCreation(challenge []byte, rp RPIdentity, user UserIdentity, exclude [
 	if uv {
 		verification = "required"
 	}
-	return CreationOptions{Challenge: base64.RawURLEncoding.EncodeToString(challenge), RP: rp, User: user, Parameters: []CredentialParameter{{"public-key", -7}, {"public-key", -257}, {"public-key", -8}}, Timeout: int(ttl / time.Millisecond), Exclude: exclude, Selection: AuthenticatorSelection{ResidentKey: resident, RequireResidentKey: false, UserVerification: verification}, Attestation: "direct"}
+	return CreationOptions{Challenge: base64.RawURLEncoding.EncodeToString(challenge), RP: rp, User: user, Parameters: []CredentialParameter{{"public-key", -7}, {"public-key", -257}, {"public-key", -8}}, Timeout: int(ttl / time.Millisecond), Exclude: append([]PublicKeyCredentialDescriptor(nil), exclude...), Selection: AuthenticatorSelection{ResidentKey: resident, RequireResidentKey: false, UserVerification: verification}, Attestation: "direct"}
 }
 func BuildRequest(challenge []byte, rpid string, allow []PublicKeyCredentialDescriptor, ttl time.Duration, uv bool) RequestOptions {
 	verification := "preferred"
 	if uv {
 		verification = "required"
 	}
-	return RequestOptions{Challenge: base64.RawURLEncoding.EncodeToString(challenge), RPID: rpid, Timeout: int(ttl / time.Millisecond), Allow: allow, UserVerification: verification}
+	return RequestOptions{Challenge: base64.RawURLEncoding.EncodeToString(challenge), RPID: rpid, Timeout: int(ttl / time.Millisecond), Allow: append([]PublicKeyCredentialDescriptor(nil), allow...), UserVerification: verification}
 }
 func ValidateRPID(rpid string) error {
 	if len(rpid) == 0 || len(rpid) > 253 {

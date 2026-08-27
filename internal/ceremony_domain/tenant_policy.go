@@ -45,7 +45,7 @@ func (p *PolicyRegistry) Put(v TenantPolicy, expected int64, now time.Time) (Ten
 		}
 		origins[o] = struct{}{}
 	}
-	v.AllowedOrigins = v.AllowedOrigins[:0]
+	v.AllowedOrigins = make([]string, 0, len(origins))
 	for o := range origins {
 		v.AllowedOrigins = append(v.AllowedOrigins, o)
 	}
@@ -55,6 +55,7 @@ func (p *PolicyRegistry) Put(v TenantPolicy, expected int64, now time.Time) (Ten
 			return v, errors.New("unsupported_policy_algorithm")
 		}
 	}
+	v = clonePolicy(v)
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	old, ok := p.items[v.TenantID]
@@ -73,7 +74,7 @@ func (p *PolicyRegistry) Put(v TenantPolicy, expected int64, now time.Time) (Ten
 	}
 	v.UpdatedAt = now
 	p.items[v.TenantID] = v
-	return v, nil
+	return clonePolicy(v), nil
 }
 func (p *PolicyRegistry) Get(tenant string) (TenantPolicy, error) {
 	p.mu.RLock()
@@ -82,7 +83,7 @@ func (p *PolicyRegistry) Get(tenant string) (TenantPolicy, error) {
 	if !ok {
 		return v, errors.New("tenant_policy_not_found")
 	}
-	return v, nil
+	return clonePolicy(v), nil
 }
 func (p *PolicyRegistry) AllowsAlgorithm(tenant string, alg int) bool {
 	v, e := p.Get(tenant)
