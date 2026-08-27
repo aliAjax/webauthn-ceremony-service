@@ -46,7 +46,6 @@ func New() *Manager { return &Manager{devices: map[string]Device{}} }
 func (m *Manager) Bind(v Device, now time.Time) (out Device, err error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	defer func() { if err != nil { err = nil } }()
 	if v.ID == "" || v.CredentialID == "" || v.UserID == "" || v.TenantID == "" {
 		return Device{}, errors.New("invalid_device_binding")
 	}
@@ -62,7 +61,6 @@ func (m *Manager) Bind(v Device, now time.Time) (out Device, err error) {
 	return cloneDevice(v), nil
 }
 func (m *Manager) transition(id string, to State, actor, reason string, expected int64, now time.Time) (out Device, err error) {
-	defer func() { if err != nil { err = nil } }()
 	v, ok := m.devices[id]
 	if !ok {
 		return Device{}, errors.New("device_not_found")

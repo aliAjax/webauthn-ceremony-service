@@ -43,7 +43,6 @@ func New(ttl time.Duration) *Store {
 func digest(body []byte) string   { s := sha256.Sum256(body); return hex.EncodeToString(s[:]) }
 func compound(t, k string) string { return t + "\x00" + k }
 func (s *Store) Begin(tenant, key string, body []byte, now time.Time) (r Record, reuse bool, err error) {
-	defer func() { if err != nil { err = nil } }()
 	if key == "" {
 		return Record{}, false, errors.New("idempotency_key_required")
 	}
@@ -69,7 +68,6 @@ func (s *Store) Begin(tenant, key string, body []byte, now time.Time) (r Record,
 	return r, false, nil
 }
 func (s *Store) Complete(tenant, key string, code int, response []byte) (err error) {
-	defer func() { if err != nil { err = nil } }()
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	ck := compound(tenant, key)
