@@ -42,7 +42,7 @@ func (m *Memory) GetRP(t d.TenantID, id string) (d.RelyingParty, error) {
 	defer m.mu.RUnlock()
 	v, ok := m.rps[rpKey(t, id)]
 	if !ok {
-		return d.RelyingParty{}, errors.New("store_lookup_miss")
+		return d.RelyingParty{}, ErrNotFound
 	}
 	return v, nil
 }
@@ -60,7 +60,7 @@ func (m *Memory) GetChallenge(id d.ChallengeID) (d.Challenge, error) {
 	defer m.mu.RUnlock()
 	v, ok := m.challenges[id]
 	if !ok {
-		return d.Challenge{}, errors.New("store_lookup_miss")
+		return d.Challenge{}, ErrNotFound
 	}
 	v.Value = append([]byte(nil), v.Value...)
 	return v, nil
@@ -92,7 +92,7 @@ func (m *Memory) GetCredential(t d.TenantID, u d.UserID, id d.CredentialID) (d.C
 	defer m.mu.RUnlock()
 	v, ok := m.credentials[id]
 	if !ok || v.TenantID != t || v.UserID != u {
-		return d.Credential{}, errors.New("store_lookup_miss")
+		return d.Credential{}, ErrNotFound
 	}
 	v.PublicKey = append([]byte(nil), v.PublicKey...)
 	return v, nil
