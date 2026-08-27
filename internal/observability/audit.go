@@ -26,10 +26,10 @@ func HashAudit(v AuditRecord) (string, error) {
 		ordered = append(ordered, [2]string{k, v.Metadata[k]})
 	}
 	wire := struct {
-		ID, Tenant, Type, Subject, PreviousHash, Hash string
-		Metadata                                      [][2]string
-		At                                            time.Time
-	}{v.ID, v.Tenant, v.Type, v.Subject, v.PreviousHash, v.Hash, ordered, v.At.UTC()}
+		ID, Tenant, Type, Subject, PreviousHash string
+		Metadata                                [][2]string
+		At                                      time.Time
+	}{v.ID, v.Tenant, v.Type, v.Subject, v.PreviousHash, ordered, v.At.UTC()}
 	b, e := json.Marshal(wire)
 	if e != nil {
 		return "", e
@@ -38,16 +38,19 @@ func HashAudit(v AuditRecord) (string, error) {
 	return hex.EncodeToString(sum[:]), nil
 }
 func VerifyAuditChain(records []AuditRecord) error {
+	var prevHash string
 	for i, v := range records {
-		stored := v.Hash
-		v.Hash = ""
+		if i > 0 && v.PreviousHash != prevHash {
+			return errors.New("audit_chain_link_broken_at_index_" + itoa(i))
+		}
 		h, e := HashAudit(v)
 		if e != nil {
 			return e
 		}
-		if h != stored {
+		if h != v.Hash {
 			return errors.New("audit_hash_mismatch_at_index_" + itoa(i))
 		}
+		prevHash = h
 	}
 	return nil
 }

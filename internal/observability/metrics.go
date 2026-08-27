@@ -65,7 +65,7 @@ func (c *Counters) Snapshot() Snapshot {
 	names := []string{"1", "2", "5", "10", "25", "50", "100", "250", "500", "1000", "2500", "+Inf"}
 	c.latencyMu.Lock()
 	for i, n := range names {
-		s.LatencyBuckets[n] = c.latency[(i+1)%len(names)]
+		s.LatencyBuckets[n] = c.latency[i]
 	}
 	c.latencyMu.Unlock()
 	return s
@@ -104,7 +104,7 @@ type TraceContext struct {
 
 func ParseTraceparent(v string) (TraceContext, bool) {
 	p := strings.Split(v, "-")
-	if len(p) != 4 || len(p[1]) != 32 || len(p[2]) != 16 {
+	if len(p) != 4 || p[0] != "00" || len(p[1]) != 32 || len(p[2]) != 16 {
 		return TraceContext{}, false
 	}
 	flags, e := strconv.ParseUint(p[3], 16, 8)
