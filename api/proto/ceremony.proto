@@ -1,0 +1,8 @@
+syntax = "proto3";
+package ceremony.v1;
+option go_package = "github.com/example/webauthn-ceremony-service/api/proto";
+service Ceremony { rpc BeginRegistration(BeginRequest) returns (Options); rpc VerifyRegistration(VerifyRequest) returns (Credential); rpc BeginAuthentication(BeginRequest) returns (Options); rpc VerifyAuthentication(VerifyRequest) returns (Credential); }
+message BeginRequest { string tenant_id=1; string user_id=2; string rp_id=3; }
+message Options { string challenge_id=1; string challenge=2; }
+message VerifyRequest { string tenant_id=1; string user_id=2; string rp_id=3; string challenge_id=4; string client_data_json=5; string authenticator_data=6; string attestation_object=7; string signature=8; string credential_id=9; }
+message Credential { string id=1; string status=2; uint32 sign_count=3; }
