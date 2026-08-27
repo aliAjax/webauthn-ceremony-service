@@ -1,0 +1,17 @@
+openapi: 3.0.3
+info:
+  title: WebAuthn Ceremony Service
+  version: 1.0.0
+paths:
+  /api/v1/registration/options:
+    post: {summary: Begin registration}
+  /api/v1/registration/verify:
+    post: {summary: Verify registration ceremony}
+  /api/v1/authentication/options:
+    post: {summary: Begin authentication}
+  /api/v1/authentication/verify:
+    post: {summary: Verify authentication ceremony}
+  /api/v1/credentials/{id}/revoke:
+    post: {summary: Revoke credential}
+  /healthz:
+    get: {responses: {'200': {description: OK}}}
