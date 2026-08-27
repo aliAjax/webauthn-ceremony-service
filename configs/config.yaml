@@ -1,0 +1,10 @@
+http:
+  addr: ":8080"
+  read_timeout: 10s
+  write_timeout: 15s
+ceremony:
+  challenge_ttl: 5m
+  max_body_bytes: 2097152
+security:
+  allowed_algorithms: [-7, -257, -8]
+  require_user_verification: false
